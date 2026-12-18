@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/flock-community/open-factory-profile/main/schema/factory.schema.json
 schemaVersion: "0.2.0"
 name: flock-factory
 description: Kotlin delivery factory. Tickets with examples in, reviewed pull requests out.

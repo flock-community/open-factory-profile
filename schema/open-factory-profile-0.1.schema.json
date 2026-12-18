@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:open-factory-profile:0.1",
+  "$id": "https://raw.githubusercontent.com/flock-community/open-factory-profile/main/schema/open-factory-profile-0.1.schema.json",
   "title": "Open Factory Profile 0.1 — extension keys for Open Factory Spec v0.2.0",
   "description": "Each $def is the value of one x- key. 'appliesTo' says where the key may appear in an OFS tree. OFS schemas validate the rest of each file.",
   "$defs": {

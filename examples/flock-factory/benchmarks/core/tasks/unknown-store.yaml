@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/flock-community/open-factory-profile/main/schema/benchmark-task.schema.json
 title: Reject prices for unknown stores
 prompt: |
   PRICE-123. Goal: a price request for a store that doesn't exist fails clearly.
