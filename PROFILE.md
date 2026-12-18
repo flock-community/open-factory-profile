@@ -158,7 +158,11 @@ A proposal is a pull request with a version bump and a changelog entry. A human 
 
 ## 9. Hook format `claude-code`
 
-`hooks: [{ format: claude-code, path: … }]` names a directory holding a `settings.json` with Claude Code's `hooks` and `permissions` keys. The runtime installs it as project settings for every Claude Code session it starts for a worker. Hook events are Claude Code's (`PreToolUse`, `PostToolUse`, `Stop`, `SubagentStop`, …); a hook that exits 2 denies the action. `permissions.deny` rules from all sources are combined; a later source cannot remove them.
+`hooks: [{ format: claude-code, path: … }]` names a directory holding a `settings.json` with Claude Code's `hooks` and `permissions` keys, and nothing else. The runtime passes the settings of the factory's and the worker's own directories to every Claude Code session it starts for that worker. Hook events are Claude Code's (`PreToolUse`, `PostToolUse`, `Stop`, `SubagentStop`, …); a hook that exits 2 denies the action.
+
+- `permissions.allow` rules from all sources add up, and so do `permissions.deny` rules. A deny wins, and a later source cannot remove it. `permissions.ask` is not allowed: a worker runs unattended, so what no allow rule covers is denied.
+- A path in a rule is relative to the workspace root: it doesn't start with `/` or `~` and has no `..`.
+- A runtime MUST reject settings it can't apply exactly. Claude Code ignores a settings file it finds invalid, and every deny rule with it.
 
 ## 10. Benchmarks with hidden tests
 
