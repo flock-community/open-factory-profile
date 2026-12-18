@@ -10,7 +10,7 @@ A profile of the [Open Factory Spec](https://github.com/warpdotdev/open-factory-
 - a learning loop: lessons become pull requests on the factory, accepted only when the eval holds;
 - a `claude-code` hook format.
 
-Everything is an OFS `x-` extension, so a factory using this profile is still a valid OFS tree. The key words MUST, SHOULD and MAY are used as in RFC 2119. Schemas: `schema/factory.schema.json`, `worker.schema.json`, `benchmark-task.schema.json` and `skill.schema.json` combine the OFS schema of each file with the profile keys and reject unknown `x-` keys (except `x-warp`). `open-factory-profile-0.1.schema.json` defines the keys themselves.
+Everything is an OFS `x-` extension, so a factory using this profile is still a valid OFS tree. The key words MUST, SHOULD and MAY are used as in RFC 2119. Schemas: `schema/factory.schema.json`, `worker.schema.json`, `benchmark-task.schema.json` and `skill.schema.json` combine the OFS schema of each file with the profile keys and reject unknown `x-` keys (except `x-warp`). In `factory.yaml` and worker frontmatter that holds for every object in which OFS allows extension keys: a profile key is valid only where its section places it. A name in a free-form map (an MCP server, its `env` and `headers`, a stage, a gate, a param) is not an extension key. `open-factory-profile-0.1.schema.json` defines the keys themselves.
 
 **Design rule.** Code owns the flow; agents may add work, never skip it. A worker may choose *which* edge to follow, but leaving a stage, skipping work and closing findings are decided by checks, not by a model.
 
