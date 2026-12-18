@@ -27,8 +27,8 @@ A **check** is evaluated by the runtime, never by a worker. One of:
 | Check | Passes when |
 |---|---|
 | `{ run: "<command>" }` | The command exits 0 in the run's workspace. `timeout` (seconds) MAY be set |
-| `{ orf: "no-open-blocking" }` | The run's review has no thread root with `blocking: true` and status `open` |
-| `{ orf: { tagBelow: { id: "<tag>", value: <0–1> } } }` | Every value of that tag, on the diff and on open thread roots, is below `value` |
+| `{ orf: "no-open-blocking" }` | The run's review has no thread root with `blocking: true` and status `open`. No `status` is `open`; no `blocking` is not blocking |
+| `{ orf: { tagBelow: { id: "<tag>", value: <0–1> } } }` | Every value of that tag, on the diff and on open thread roots, is below `value`: strictly less, from every `by`, for exactly that tag id. A tag without a value doesn't count |
 
 The output of a failed `run` check (last 200 lines) and the failing ORF threads are passed as input to the stage that handles the failure.
 
@@ -56,7 +56,7 @@ An edge that leads to **less** checking than a sibling edge (light review instea
 Each run has one ORF event log, folded by the runtime. Workers append to it; `orf` checks read its view, with `diff.head` set to the branch head and `diff.ticket` and `diff.run` set by the runtime.
 
 - A worker writes ORF as itself: `author.name` = worker name, `author.version` = the worker's `x-version`, tag `by` = `<worker>@<x-version>`.
-- A worker MUST NOT set `resolved` or `wontfix` on a blocking thread it didn't author. The runtime refuses such events (ORF's close-thread policy).
+- A worker MUST NOT set `resolved` or `wontfix` on a blocking thread it didn't author. The runtime refuses such events (ORF's close-thread policy). The author of a thread is its root's `author.name`; an actor of type `human` may close any thread.
 
 ## 6. Skills from other repositories
 
