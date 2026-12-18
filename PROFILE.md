@@ -42,10 +42,15 @@ The output of a failed `run` check (last 200 lines) and the failing ORF threads 
 | `x-parallel` | `true`: follow **all** outgoing edges at once instead of the first that holds. Every edge's `when` still documents why |
 | `x-join` | List of sibling stages this stage waits for. It starts when each listed stage has finished at least once and none is running |
 | `x-questions` | `true`: the stage's worker may end with [questions](#questions) for a human instead of its outputs |
+| `x-review` | `true`: the stage's worker MUST leave a [review](#review-stages) in the run's ORF log before it ends |
 
 Every stage is one run of its worker, started by the runtime. That also holds for a stage whose worker is the blueprint's `worker`: OFS would run it inside that worker's session, but under this profile a session never spans stages, so the flow between stages stays with the runtime.
 
 A stage or gate name MUST NOT start with `x-`.
+
+### Review stages
+
+A review that exists only in a worker's last message is lost to every check. With `x-review: true` the stage's worker MUST append an ORF `review` event (a verdict) to the run's log while the stage runs. A `REJECT` MUST come with at least one open thread root with `blocking: true` by that worker, so that what must change is where `no-open-blocking` and the next round find it. A worker that ends without a review, or with a `REJECT` and no such thread, has failed the stage, like any failed worker. The runtime checks this before the stage's checks.
 
 ### Gates
 
