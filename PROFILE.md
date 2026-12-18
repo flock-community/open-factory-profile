@@ -4,6 +4,7 @@ A profile of the [Open Factory Spec](https://github.com/warpdotdev/open-factory-
 
 - deterministic checks to leave a stage, and deterministic edges;
 - parallel stages and a limit on rework rounds;
+- human gates with fixed answers, and stages that may ask a human;
 - review results in [Open Review Format](https://github.com/flock-community/open-review-format) (ORF);
 - skills from other repositories, pinned to a commit;
 - versions for the factory, its workers and its skills, and a changelog;
@@ -18,7 +19,7 @@ Everything is an OFS `x-` extension, so a factory using this profile is still a 
 
 `factory.yaml` declares `x-profile: "open-factory-profile@0.1"`.
 
-A runtime that implements this profile MUST enforce every profile key in the factory, or reject the run before any worker starts. A runtime that doesn't implement it will ignore the `x-` keys (OFS lets it), so authors SHOULD back their most important checks with [hooks](#9-hook-format-claude-code) as well, which OFS runtimes must enforce or reject.
+A runtime that implements this profile MUST enforce every profile key that governs a run (checks, stage, gate and edge keys, skill sources, hooks), or reject the run before any worker starts. `x-learning` and the benchmark keys govern how the factory changes, not a run. A runtime that doesn't implement it will ignore the `x-` keys (OFS lets it), so authors SHOULD back their most important checks with [hooks](#9-hook-format-claude-code) as well, which OFS runtimes must enforce or reject.
 
 ## 2. Checks
 
@@ -40,14 +41,40 @@ The output of a failed `run` check (last 200 lines) and the failing ORF threads 
 | `x-max-rounds` | How often the stage may start in one run (default 3). One more start opens the [escalation gate](#escalation) instead |
 | `x-parallel` | `true`: follow **all** outgoing edges at once instead of the first that holds. Every edge's `when` still documents why |
 | `x-join` | List of sibling stages this stage waits for. It starts when each listed stage has finished at least once and none is running |
+| `x-questions` | `true`: the stage's worker may end with [questions](#questions) for a human instead of its outputs |
+
+Every stage is one run of its worker, started by the runtime. That also holds for a stage whose worker is the blueprint's `worker`: OFS would run it inside that worker's session, but under this profile a session never spans stages, so the flow between stages stays with the runtime.
+
+A stage or gate name MUST NOT start with `x-`.
+
+### Gates
+
+The runtime asks a stage's gates after its checks pass; a failed check goes to `onFail` and no gate is asked. The run pauses until a human has answered. The runtime MUST NOT accept an answer from a worker.
+
+| Key | Meaning |
+|---|---|
+| `x-answers` | On a gate: the answers it accepts, for example `[approved, revise]`. Every gate MUST have it. The runtime refuses any other answer. An answer MAY carry notes; they go as input to the stage the run continues with |
+
+An edge follows an answer through `x-when: { gate: "<gate>", answer: "<answer>" }`. It names a gate of the same stage and one of that gate's answers, and passes when that was the answer in this visit of the stage.
+
+- Every answer of a gate MUST be named by at least one outgoing edge, unless the stage's `to` is a single stage.
+- In a stage with a gate, every entry of a conditional `to` list MUST have such an `x-when`, so a worker never overrules a human's answer.
+- A gate MUST NOT have `when`: whether a gate opens is not a worker's decision.
+- A stage with `x-parallel: true` MUST NOT have a gate: it follows all its edges, so there is nothing for an answer to choose.
+
+### Questions
+
+With `x-questions: true` a stage's worker may end with questions instead of its outputs. The run pauses until a human has answered them; the runtime then continues the same worker session with the answers. That is not a new start of the stage, so it doesn't count toward `x-max-rounds`. The stage's checks and gates wait until the worker ends with its outputs.
+
+A worker that ends with questions in a stage without `x-questions` has failed the stage. How a worker hands over its questions is a runtime concern.
 
 ### Escalation
 
-When `x-max-rounds` is exceeded, the run pauses at an implicit human gate: *"`<stage>` failed `<n>` times; last failure attached. Answer `continue` (one more round), `rework` (back to the stage that failed with your note) or `stop` (end the run as failed)."*
+When `x-max-rounds` is exceeded, or a stage ends with no [eligible](#4-edge-key) edge, the run pauses at an implicit human gate: *"`<stage>` failed `<n>` times; last failure attached. Answer `continue` (one more round), `rework` (back to the stage that failed with your note) or `stop` (end the run as failed)."*
 
 ## 4. Edge key
 
-`x-when` on an entry of a conditional `to` list is a [check](#2-checks). The edge is **eligible** only when it passes. The worker's natural-language `when` then chooses among eligible edges.
+`x-when` on an entry of a conditional `to` list is a [check](#2-checks) or a [gate answer](#gates). The edge is **eligible** only when it passes. The runtime follows a single eligible edge without asking a worker. Among several, the blueprint's worker chooses by their natural-language `when`; the runtime refuses a choice that isn't eligible.
 
 An edge that leads to **less** checking than a sibling edge (light review instead of full review, skipping QA) MUST have `x-when`. Edges toward more work don't need one.
 
