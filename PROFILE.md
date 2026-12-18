@@ -29,7 +29,7 @@ A **check** is evaluated by the runtime, never by a worker. One of:
 |---|---|
 | `{ run: "<command>" }` | The command exits 0 in the run's workspace. `timeout` (seconds) MAY be set |
 | `{ orf: "no-open-blocking" }` | The run's review has no thread root with `blocking: true` and status `open`. No `status` is `open`; no `blocking` is not blocking |
-| `{ orf: { tagBelow: { id: "<tag>", value: <0–1> } } }` | Every value of that tag, on the diff and on open thread roots, is below `value`: strictly less, from every `by`, for exactly that tag id. A tag without a value doesn't count |
+| `{ orf: { tagBelow: { id: "<tag>", value: <0–1> } } }` | The tag has at least one value, and every value of that tag, on the diff and on open thread roots, is below `value`: strictly less, from every `by`, for exactly that tag id. A tag without a value doesn't count |
 
 The output of a failed `run` check (last 200 lines) and the failing ORF threads are passed as input to the stage that handles the failure.
 
@@ -70,7 +70,7 @@ A worker that ends with questions in a stage without `x-questions` has failed th
 
 ### Escalation
 
-When `x-max-rounds` is exceeded, or a stage ends with no [eligible](#4-edge-key) edge, the run pauses at an implicit human gate: *"`<stage>` failed `<n>` times; last failure attached. Answer `continue` (one more round), `rework` (back to the stage that failed with your note) or `stop` (end the run as failed)."*
+When `x-max-rounds` is exceeded, or a stage ends with no [eligible](#4-edge-key) edge, the run pauses at an implicit human gate: *"`<stage>` failed `<n>` times; last failure attached. Answer `continue` (one more round), `rework` (one more round, with your note as input) or `stop` (end the run as failed)."* One more round raises every stage's limit by one, so a rework loop of several stages needs one answer.
 
 ## 4. Edge key
 
