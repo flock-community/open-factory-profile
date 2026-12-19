@@ -50,6 +50,8 @@ Every stage is one run of its worker, started by the runtime. That also holds fo
 
 A stage or gate name MUST NOT start with `x-`.
 
+`end` MUST be reachable from `start`. Every stage MUST be reachable, over edges and `onFail`, from `start` or from a stage that an automation or a benchmark suite enters directly. OFS permits a stage nothing leads to; under this profile it is an error, because it is a guard or a step the author believes is there.
+
 ### Review stages
 
 A review that exists only in a worker's last message is lost to every check. With `x-review: true` the stage's worker MUST append an ORF `review` event (a verdict) to the run's log while the stage runs. A `REJECT` MUST come with at least one open thread root with `blocking: true` by that worker, so that what must change is where `no-open-blocking` and the next round find it. A worker that ends without a review, or with a `REJECT` and no such thread, has failed the stage, like any failed worker. The runtime checks this before the stage's checks.
@@ -83,7 +85,7 @@ When `x-max-rounds` is exceeded, or a stage ends with no [eligible](#4-edge-key)
 
 `x-when` on an entry of a conditional `to` list is a [check](#2-checks), a [gate answer](#gates), or `{ ticket: true }` / `{ ticket: false }`: the run was started with, or without, a ticket key. The last one lets the blueprint's `start` tell an approved ticket from an idea without asking a worker. The edge is **eligible** only when it passes. The runtime follows a single eligible edge without asking a worker. Among several, the blueprint's worker chooses by their natural-language `when`; the runtime refuses a choice that isn't eligible.
 
-An edge that leads to **less** checking than a sibling edge (light review instead of full review, skipping QA) MUST have `x-when`. Edges toward more work don't need one. Less is counted: the number of stages with `x-check`, `x-review` or a gate on the shortest path from the edge's target to `end`, the target included and `onFail` not followed. An edge with a lower count than a sibling's needs `x-when`. The edges of the blueprint's `start` are exempt: they choose what the run is for, not how much it is checked.
+An edge that leads to **less** checking than a sibling edge (light review instead of full review, skipping QA) MUST have `x-when`. Edges toward more work don't need one. Less is counted: the number of stages with `x-check`, `x-review` or a gate on the shortest path from the edge's target to `end`, the target included and `onFail` not followed. Among several shortest paths the one with the fewest such stages counts. An edge with a lower count than a sibling's needs `x-when`. Exempt are the edges of the blueprint's `start`, which choose what the run is for, and those of an `x-parallel` stage, which are all followed.
 
 ## 5. Review results (ORF)
 
