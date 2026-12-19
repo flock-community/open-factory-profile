@@ -82,7 +82,7 @@ When `x-max-rounds` is exceeded, or a stage ends with no [eligible](#4-edge-key)
 
 `x-when` on an entry of a conditional `to` list is a [check](#2-checks) or a [gate answer](#gates). The edge is **eligible** only when it passes. The runtime follows a single eligible edge without asking a worker. Among several, the blueprint's worker chooses by their natural-language `when`; the runtime refuses a choice that isn't eligible.
 
-An edge that leads to **less** checking than a sibling edge (light review instead of full review, skipping QA) MUST have `x-when`. Edges toward more work don't need one.
+An edge that leads to **less** checking than a sibling edge (light review instead of full review, skipping QA) MUST have `x-when`. Edges toward more work don't need one. Less is counted: the number of stages with `x-check`, `x-review` or a gate on the shortest path from the edge's target to `end`, the target included and `onFail` not followed. An edge with a lower count than a sibling's needs `x-when`. The edges of the blueprint's `start` are exempt: they choose what the run is for, not how much it is checked.
 
 ## 5. Review results (ORF)
 
