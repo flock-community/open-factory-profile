@@ -14,6 +14,7 @@ A profile of the [Open Factory Spec](https://github.com/warpdotdev/open-factory-
 | `schema/worker.schema.json`, `schema/benchmark-task.schema.json`, `schema/skill.schema.json` | The same for worker frontmatter, benchmark tasks and local skills |
 | `schema/open-factory-profile-0.1.schema.json` | Definitions of every extension key, used by the schemas above |
 | `examples/flock-factory/` | A complete factory: define and deliver blueprint, nine workers, risk-routed review, rework limits, learning loop, eval suite with hidden tests |
+| `proposals/` | Extensions that are designed and not yet part of the profile |
 
 Automations, runners and benchmark suites have no profile keys; use the OFS schemas for them. In VS Code or IntelliJ, start a YAML file with `# yaml-language-server: $schema=<schema URL>` to get completion and errors while you write.
 
