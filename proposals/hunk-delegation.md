@@ -1,6 +1,6 @@
 # Proposal: analysis and delegation per hunk
 
-Status: proposed, 2026-12-21. Not part of the profile: `PROFILE.md` and the schemas do not have these keys, and a factory that uses them does not validate. It becomes profile text when a runtime implements it (flock-factory-tools, DESIGN section 9) and a factory's benchmark shows the step helps.
+Status: proposed, 2026-12-21. `x-analysers` and `x-analyse` with `analysers` and `require` are profile text since 2026-12-21 (section 13), built by flock-factory-tools. The rest is not part of the profile: `PROFILE.md` and the schemas do not have `carry`, `x-hunks` or the checks below, and a factory that uses them does not validate. Each becomes profile text when a runtime implements it (flock-factory-tools, DESIGN section 9) and a factory's benchmark shows the step helps.
 
 ## Why
 
@@ -12,19 +12,12 @@ A **hunk** is a hunk of the run's diff, base to the current head, as `git diff` 
 
 ## Factory key: `x-analysers`
 
-A list of `{ id, run, tags }`. An **analyser** is a command without a model that states facts about hunks.
-
-- `run`: a shell command, run in the run's workspace like a `run` check. It reads `{ base, head, hunks: [{ id, path, old: { start, lines }, new: { start, lines }, text }] }` on standard input and prints `{ hunks: [{ id, tags: [<ORF tag without by and head>] }], diff?: [<tag>] }`.
-- `tags`: the tag ids it may write; `ns/*` names every id under a namespace. Each must be defined in `x-tags`, or be a core tag of ORF.
-- The runtime writes the result: one annotation per hunk, and the diff's tags, as an actor of type `agent` without a model, named `<id>` with the factory's `x-version`. A non-zero exit, output that is not this shape, or a tag id outside `tags` fails the stage that asked for the analyser.
-- A worker MUST NOT write a tag id that an analyser declares. The runtime refuses such an event. So a tag id says whether code or a model stands behind it.
+Profile text now: `PROFILE.md` section 13, Analysers, factory key `x-analysers`.
 
 ## Stage key: `x-analyse`
 
-`{ analysers: [<id>, …], require?: { checks: [<check>, …], onFail?: <stage> }, carry?: [<tag id or ns/*>, …] }`.
+`analysers` and `require` are profile text now: `PROFILE.md` section 13, stage key `x-analyse`. This proposal adds `carry`: `{ analysers, require?, carry?: [<tag id or ns/*>, …] }`.
 
-- At every start of the stage, before its worker starts, the runtime runs the listed analysers on every hunk. Facts are then of the current head in every round.
-- `require` holds [checks](../PROFILE.md#2-checks) the runtime evaluates after the analysers and before the worker starts. When one fails, the worker is not started and the stage has failed as with a failed `x-check`: the start counts as a round, and `onFail` names the stage that handles it (default: the stage itself). That stage is given the annotations that failed the check: place, value, reason. So what code can refuse costs no model. Example: `{ orf: { tagBelow: { id: untested, value: 0.5 } } }` with a coverage analyser that writes `untested` on every hunk and on the diff: the share of the changed lines its report counts that no test ran.
 - `carry` lists tags of this stage's worker that depend on a hunk's text alone. Before the worker starts, for every hunk that is the same as a hunk of an earlier head, the runtime writes the worker's tags of that list again for the current head, as itself, with the original `by` and head in `x_carried_from`. The worker's input names the hunks that are left; a worker may still tag a carried hunk, and both tags count.
 
 ## Stage key: `x-hunks`
