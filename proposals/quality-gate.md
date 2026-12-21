@@ -1,6 +1,6 @@
 # Proposal: the gate a stack owes, and the catcher of a finding
 
-Status: proposed, 2026-12-21. Not part of the profile: `PROFILE.md` and the schemas do not have these keys, and a factory that uses them does not validate. It becomes profile text when a runtime implements it (flock-factory-tools, DESIGN section 11).
+Status: proposed, 2026-12-21. `x-stacks` is profile text since 2026-12-21 (section 12), built by flock-factory-tools. The rest is not part of the profile: `PROFILE.md` and the schemas do not have `x-classify` or the benchmark numbers, and a factory that uses them does not validate. Each becomes profile text when a runtime implements it (flock-factory-tools, DESIGN section 11).
 
 ## Why
 
@@ -14,26 +14,7 @@ A **fixed finding** of a run is a thread with status `resolved` whose root was w
 
 ## Factory key: `x-stacks`
 
-A map from a stack's name to `{ when, gate }`.
-
-```yaml
-x-stacks:
-  kotlin-gradle:
-    when: "gradlew"
-    gate:
-      - kind: lint
-        name: detekt runs in check for every module and fails it
-        run: "<command>"
-        timeout: 900
-```
-
-- `when`: a path pattern. The stack applies to a repository that has a file it matches.
-- `gate`: one or more requirements `{ kind, name, run, timeout? }`. `kind` is one of the four checkers. `run` is a shell command; the requirement **holds** when it exits 0.
-- A runtime's check of a product repository (a doctor) runs every requirement of every stack that applies, in a copy of the repository's `HEAD` that it throws away, so a command may change files: it can ask the build what its check runs, or break a rule and see the check fail. It reports each requirement by kind and name, and the kinds a stack that applies has no requirement for.
-- A repository that no stack of a factory with `x-stacks` applies to has an unverified check, and the runtime's check of the repository fails.
-- A gate is a check: `x-stacks` is in `factory.yaml`, which no worker changes.
-
-What a product's check contains is the product's (tier 1). What it must contain on a stack is the same for every product on it (tier 2), so it is declared here and not in the product.
+Profile text now: `PROFILE.md` section 12, Stacks and their gate.
 
 ## Stage key: `x-classify`
 
