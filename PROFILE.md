@@ -308,3 +308,5 @@ A suite's result for one version of the factory is, per task, the share of its t
 ## 12. Out of scope
 
 Run state, evidence storage, the controller's API, and the GitHub or Jira wiring are runtime concerns. This profile defines files, not tooling.
+
+So is isolation. An OFS runner says which environment a worker needs; for Linux it names an image, which describes a file system and its tools. Whether a runtime gives that environment as a process on a prepared machine, a container or a virtual machine is the runtime's choice, made where a run is started. A factory says nothing about it and works the same under each.
