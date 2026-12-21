@@ -21,9 +21,10 @@ A list of `{ id, run, tags }`. An **analyser** is a command without a model that
 
 ## Stage key: `x-analyse`
 
-`{ analysers: [<id>, …], carry?: [<tag id or ns/*>, …] }`.
+`{ analysers: [<id>, …], require?: { checks: [<check>, …], onFail?: <stage> }, carry?: [<tag id or ns/*>, …] }`.
 
 - At every start of the stage, before its worker starts, the runtime runs the listed analysers on every hunk. Facts are then of the current head in every round.
+- `require` holds [checks](../PROFILE.md#2-checks) the runtime evaluates after the analysers and before the worker starts. When one fails, the worker is not started and the stage has failed as with a failed `x-check`: the start counts as a round, and `onFail` names the stage that handles it (default: the stage itself). That stage is given the annotations that failed the check: place, value, reason. So what code can refuse costs no model. Example: `{ orf: { tagBelow: { id: untested, value: 0.5 } } }` with a coverage analyser that writes `untested` on every hunk and on the diff: the share of the changed lines its report counts that no test ran.
 - `carry` lists tags of this stage's worker that depend on a hunk's text alone. Before the worker starts, for every hunk that is the same as a hunk of an earlier head, the runtime writes the worker's tags of that list again for the current head, as itself, with the original `by` and head in `x_carried_from`. The worker's input names the hunks that are left; a worker may still tag a carried hunk, and both tags count.
 
 ## Stage key: `x-hunks`
@@ -54,4 +55,5 @@ The hunks that are a review stage's. One selector, or a list of them (any):
 - **A selector a worker evaluates.** Which reviewer gets a hunk is then a model's choice.
 - **A fixed set of analysers in the profile.** The profile would define each one's rules. A command and a protocol keep it to a page, and a stack can bring its own.
 - **Staleness per hunk** in place of carrying. It would change what a tag's `head` means in ORF and make every reader compare file versions.
+- **A stage of its own for a check on the analysers' tags.** Every stage is a run of a worker (section 3): it would start a model to do nothing. `require` puts the check where the tags are written.
 - **`x-hunks` on any stage.** Only a review leaves a record of what was looked at; a build stage that got "its hunks" could not be checked for it.
