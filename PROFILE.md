@@ -422,12 +422,14 @@ retro:
 
 - A checker's tag MUST have `x_rule`: `{ rule, file }`, the rule by its id where the tool has one, and the path in the product of the file it goes in.
 - A worker that ends with a fixed finding that has none of these tags of its own or more than one, one without a `reason`, or a checker's tag without `x_rule`, has failed the stage, like a review stage without a review. The runtime checks this before the stage's checks.
-- Without a fixed finding the stage's worker is not started, nothing of the stage is evaluated, and the stage counts as finished: its edges are followed.
+- Without a fixed finding the stage's worker is not started, nothing of the stage is evaluated, and the stage counts as finished: its edges are followed. It is a start all the same for `x-max-rounds`, so a loop over such a stage ends too.
 - A stage with `x-classify` MUST NOT have `x-review` or a gate: its worker judges findings and not the change, and a stage that may be passed over is no place to ask a person.
 
-`catcher/*` is reserved. The runtime writes the six definitions to the log before such a stage starts and refuses these tags from every other worker. A factory MUST NOT define them in `x-tags` or give them to an analyser.
+`catcher/*` is reserved. The runtime writes the six definitions to the log before such a stage starts and refuses these tags from a worker of any other stage. A factory MUST NOT define them in `x-tags` or give them to an analyser.
 
-The worker changes no file. When the run is published, the runtime lists the checks proposed (kind, rule, file, and the finding each would have caught) where the person who decides about the change reads them: a product's checks are a person's.
+The worker MUST NOT change a file; when it did, its stage has failed and the change is not kept, whatever its write rules allow. When a run has more than one such stage, the tag of the last worker that judged a finding counts.
+
+When the run is published, the runtime lists the checks proposed (kind, rule, file, and the finding each would have caught) where the person who decides about the change reads them: a product's checks are a person's.
 
 ## 15. Out of scope
 
