@@ -1,38 +1,10 @@
 # Proposal: the gate a stack owes, and the catcher of a finding
 
-Status: proposed, 2026-12-21. `x-stacks` is profile text since 2026-12-21 (section 12), built by flock-factory-tools. The rest is not part of the profile: `PROFILE.md` and the schemas do not have `x-classify` or the benchmark numbers, and a factory that uses them does not validate. Each becomes profile text when a runtime implements it (flock-factory-tools, DESIGN section 11).
+Status: built. `x-stacks` is profile text since 2026-12-21 (section 12), `x-classify` and the benchmark numbers since 2026-12-22 (sections 14 and 11). What remains here is why, and what was decided against.
 
 ## Why
 
 The profile prefers a check over prose and over a model's judgment. Nothing shows whether a product's checks are there: a factory can tune its reviewers on findings a linter would have raised, and nobody sees it. This proposal lets a factory say what the check of a product on a stack must contain, and has every fixed finding of a run say what could have caught it. ORF 0.1 needs no change: a tag may go on any comment.
-
-## Words
-
-Six things can catch a defect. Four are **checkers**, which need no input chosen for the defect: `lint` (a rule over the source text or its syntax), `static-analysis` (a rule that needs types or data flow, compiler warnings included), `architecture-test` (a rule about what may depend on what, names and places of files), `coverage` (the changed lines were run by no test). The other two are `test`, a test with an input chosen for the defect, and `review`, where no check could tell.
-
-A **fixed finding** of a run is a thread with status `resolved` whose root was written by the worker of a stage with `x-review`, or by an actor of type `human`.
-
-## Factory key: `x-stacks`
-
-Profile text now: `PROFILE.md` section 12, Stacks and their gate.
-
-## Stage key: `x-classify`
-
-`true`: the stage's worker says what could have caught each fixed finding of the run.
-
-- At the start of the stage the runtime gives the worker every fixed finding: the root, its replies, and the change between the head it was raised at and the head it was resolved at.
-- Before it ends, the worker MUST leave exactly one of these tags on each of those roots: `catcher/lint`, `catcher/static-analysis`, `catcher/architecture-test`, `catcher/coverage`, `catcher/test`, `catcher/review`. It takes the first in that order that would have caught the defect. The runtime writes their definitions to the log; a factory does not list them in `x-tags`.
-- The tag's `reason` says what: for a checker the rule, by its id where the tool has one, and the file in the product it goes in, both also in the tag's `x_rule`; for `test` the input; for `review` why no check could.
-- A worker that ends with a fixed finding without its tag, with two, or with a checker tag without `x_rule`, has failed the stage, like a review stage without a review. The runtime checks this before the stage's checks.
-- With no fixed finding the stage is not started and counts as finished.
-- The runtime refuses a `catcher/*` tag from a worker of a stage without `x-classify`.
-- When the run is published, the runtime lists the proposed checks (kind, rule, file, finding) where the person who decides about the change reads them. The worker changes no file: a product's checks are a person's.
-
-## Benchmarks
-
-A trial's result adds: the findings raised, fixed and open, and the fixed ones by catcher.
-
-A suite's result for one version adds, over all its trials: the fixed findings by catcher, and the **checkable share**: the fixed findings whose catcher is a checker, as a share of the fixed findings that have a catcher. It decides no verdict. A factory reads it before it changes a reviewer: a high share says the gate is where the change belongs.
 
 ## Decided against
 
