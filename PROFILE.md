@@ -411,7 +411,7 @@ retro:
   x-classify: true
 ```
 
-- At the stage's start the runtime gives its worker every fixed finding: the root, its replies, and the change between the head it was raised at and the head it was resolved at. A worker's own fix is committed only when it ends: a finding it resolved itself counts as resolved at the head of that commit.
+- At the stage's start the runtime gives its worker every fixed finding: the root, its replies, and the change between the head it was raised at and the head it was resolved at. A worker's own fix is committed only when it ends: a finding it resolved itself counts as resolved at the head of that commit. Where the changes together are too long for one input, whole files may be left out of them, each named.
 - Before it ends, the worker MUST leave exactly one of these tags on the root of each fixed finding, the first in this order that would have caught the defect:
 
 | Tag | It would have been caught by | The tag's `reason` says |
